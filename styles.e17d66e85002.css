@@ -3656,6 +3656,27 @@ html[data-theme=sombre] .liquid-deep {
   padding-block:35px 45px;
 }
 
+.web-practice+.web-practice {
+  border-top:1px solid var(--border);
+}
+
+.practice-mark {
+  display:grid;
+  place-items:center;
+  width:50px;
+  height:50px;
+  flex:none;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:var(--accent);
+  background:var(--surface-alt);
+}
+
+.practice-mark .icon {
+  width:30px;
+  height:30px;
+}
+
 .web-practice>header {
   display:block;
 }
