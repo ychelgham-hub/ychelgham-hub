@@ -826,8 +826,11 @@ if('IntersectionObserver'in window){
     if(target.matches('.training-groups')){if(!stackedTraining.matches)target.querySelectorAll('.training-slot').forEach(card=>card.classList.toggle('is-visible',entry.isIntersecting));}
     else if(!target.matches('[data-reveal-card]')||stackedTraining.matches)target.classList.toggle('is-visible',entry.isIntersecting);
   }),{threshold:.1,rootMargin:'0px 0px -6% 0px'});
-  // Le bloc animé ne peut pas servir de seuil à sa propre animation : son parent reste fixe.
-  const observeEntrances=()=>{entrance.disconnect();entranceTargets.clear();document.querySelectorAll('[data-reveal],[data-reveal-block],[data-reveal-card],.training-groups').forEach(element=>{const anchor=element===stage?stage.parentElement:element;entranceTargets.set(anchor,element);entrance.observe(anchor);});};
+  // Une fiche ouverte peut dépasser dix écrans : toute intersection garde le parcours visible.
+  // Observer le parent fixe évite que le déplacement animé modifie son propre déclenchement.
+  const stageEntrance=new IntersectionObserver(entries=>entries.forEach(entry=>stage.classList.toggle('is-visible',entry.isIntersecting)),{threshold:0,rootMargin:'0px 0px -6% 0px'});
+  stageEntrance.observe(stage.parentElement);
+  const observeEntrances=()=>{entrance.disconnect();entranceTargets.clear();document.querySelectorAll('[data-reveal],[data-reveal-block],[data-reveal-card],.training-groups').forEach(element=>{if(element===stage)return;entranceTargets.set(element,element);entrance.observe(element);});};
   observeEntrances();stackedTraining.addEventListener('change',observeEntrances);
   const tools=new IntersectionObserver(entries=>entries.forEach(entry=>animateTool(entry.target.querySelector('.tool-graph'),entry.isIntersecting)),{threshold:.12});
   document.querySelectorAll('.tool-card-slot').forEach(element=>tools.observe(element));
