@@ -15,7 +15,7 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/app.fb6efb58987b.js
+/app.2d183121f76c.js
   Cache-Control: public, max-age=31536000, immutable
 
 /themes.18ac8438964b.css
