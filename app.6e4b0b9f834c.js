@@ -60,7 +60,7 @@ const paths={
 
   plus:'<path d="M12 4v16M4 12h16"/>',
   minus:'<path d="M4 12h16"/>',
-  pause:'<path d="M9 5v14M15 5v14"/>',
+  pause:'<rect x="7" y="5" width="3.5" height="14" rx=".6" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="14" rx=".6" fill="currentColor" stroke="none"/>',
   play:'<path d="m8 4 12 8-12 8V4Z"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/>',
