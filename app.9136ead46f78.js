@@ -113,7 +113,7 @@ const inlineEmphasis=text=>escapeHTML(text).replace(/\*\*([^*]+)\*\*/g,'<strong>
 const projectParagraphs=text=>String(text||'').split(/\n\s*\n/).filter(Boolean).map(p=>`<p>${inlineEmphasis(p)}</p>`).join('');
 function projectMarkup(project){
   const e=escapeHTML,url=safeLink(project.lien);
-  return `<div class="project-content" data-project-content="${e(project.id)}"><div class="project-heading"><span class="eyebrow">${e(project.categorie)}</span><h3 tabindex="-1">${e(project.titre)}</h3><p class="project-summary">${inlineEmphasis(project.resume)}</p></div><div class="project-media" data-media-current="0">${mediaMarkup(project)}</div><div class="project-case">${project.contexte?`<section class="project-context"><h4>Le contexte</h4>${projectParagraphs(project.contexte)}</section>`:""}<section class="project-contribution"><h4>${e(project.titreContribution||"Ma contribution")}</h4>${projectParagraphs(project.introductionContribution)}${project.contribution.length?`<ul>${project.contribution.map(x=>`<li>${inlineEmphasis(x)}</li>`).join('')}</ul>`: ''}</section><section class="project-result"><h4>${e(project.titreResultat||'Le résultat')}</h4>${projectParagraphs(project.resultat)}</section>${project.projetLie?`<button class="text-button project-related" type="button" data-related-project="${e(project.projetLie)}">Voir l’Assistant PPT DDG</button>`:''}${url?`<a class="text-button" href="${e(url)}" target="_blank" rel="noopener noreferrer">Ouvrir la réalisation ${icon('arrow')}</a>`:''}</div></div>`;
+  return `<div class="project-content" data-project-content="${e(project.id)}"><div class="project-heading"><span class="eyebrow">${e(project.categorie)}</span><h3 tabindex="-1">${e(project.titre)}</h3><p class="project-summary">${inlineEmphasis(project.resume)}</p></div><div class="project-media" data-media-current="0">${mediaMarkup(project)}</div><div class="project-case">${project.contexte?`<section class="project-context"><h4>Le contexte</h4>${projectParagraphs(project.contexte)}</section>`:""}<section class="project-contribution"><h4>${e(project.titreContribution||"Ma contribution")}</h4>${projectParagraphs(project.introductionContribution)}${project.contribution.length?`<ul>${project.contribution.map(x=>`<li>${inlineEmphasis(x)}</li>`).join('')}</ul>`: ''}</section><section class="project-result"><h4>${e(project.titreResultat||'Le résultat')}</h4>${projectParagraphs(project.resultat)}</section>${project.projetLie?`<button class="text-button project-related" type="button" data-related-project="${e(project.projetLie)}">Voir l’outil de préparation des données budgétaires</button>`:''}${url?`<a class="text-button" href="${e(url)}" target="_blank" rel="noopener noreferrer">Ouvrir la réalisation ${icon('arrow')}</a>`:''}</div></div>`;
 }
 
 return {escapeHTML,icon,iconSprite,domainSymbol,safeLink,mediaMarkup,inlineEmphasis,projectMarkup};
@@ -135,11 +135,17 @@ function wallOrders(items,random=Math.random){
 }
 function artworkGeometry(width,height,viewportWidth,viewportHeight,zoom=1){
   const availableWidth=Math.max(1,viewportWidth-20),availableHeight=Math.max(1,viewportHeight-20);
-  const fit=Math.min(1,availableWidth/width,availableHeight/height),maxZoom=1/fit;
+  const fit=Math.min(1,availableWidth/width,availableHeight/height),maxZoom=2/fit;
   const factor=Math.max(1,Math.min(maxZoom,zoom)),scale=fit*factor;
   return {fit,maxZoom,factor,width:width*scale,height:height*scale,limitX:Math.max(0,(width*scale-viewportWidth)/2),limitY:Math.max(0,(height*scale-viewportHeight)/2)};
 }
 function artworkPan(geometry,x,y){return {x:Math.max(-geometry.limitX,Math.min(geometry.limitX,x)),y:Math.max(-geometry.limitY,Math.min(geometry.limitY,y))};}
+function artworkZoomStep(geometry,direction){
+  const scale=geometry.fit*geometry.factor;
+  const levels=[geometry.fit,.1,.15,.2,.25,1/3,.5,.75,1,1.5,2].filter(value=>value>=geometry.fit);
+  const target=direction>0?levels.find(value=>value>scale+.005)??2:[...levels].reverse().find(value=>value<scale-.005)??geometry.fit;
+  return target/geometry.fit;
+}
 function nextWallItem(items,blocked,seen){
   let choice=null;
   for(const item of items){
@@ -160,7 +166,7 @@ function wallWindow(items,width,height=160,gap=18){
   return {slots,width:distance};
 }
 
-return {galleryCategories,galleryCategory,filterGallery,wallOrders,artworkGeometry,artworkPan,nextWallItem,wallWindow};
+return {galleryCategories,galleryCategory,filterGallery,wallOrders,artworkGeometry,artworkPan,artworkZoomStep,nextWallItem,wallWindow};
 })();
 __modules["lib/client/images.mjs"]=(()=>{
 function createImagePrefetcher(){
@@ -242,7 +248,7 @@ return {bindImageGestures};
 __modules["lib/client/project-reader.mjs"]=(()=>{
 const {escapeHTML:e,icon}=__modules["lib/render.mjs"];
 
-const {artworkGeometry,artworkPan}=__modules["lib/gallery.mjs"];
+const {artworkGeometry,artworkPan,artworkZoomStep}=__modules["lib/gallery.mjs"];
 
 const {createImagePrefetcher}=__modules["lib/client/images.mjs"];
 
@@ -268,7 +274,7 @@ function applyProjectView(){
   dialogBody.querySelector('[data-preview-minus]').disabled=layout.factor<=1.001;
   dialogBody.querySelector('[data-preview-plus]').disabled=layout.factor>=layout.maxZoom-.001;
   dialogBody.querySelector('.project-preview-scale').textContent=`${Math.round(layout.fit*layout.factor*100)} %`;
-  dialogBody.querySelector('[data-preview-read]').textContent=layout.factor>1.001?'Vue d’ensemble':'Lire l’image';
+  dialogBody.querySelector('[data-preview-read]').textContent=layout.factor>1.001?'Vue d’ensemble':'Agrandir pour lire';
   dialogBody.querySelector('.project-preview-help').textContent='Molette ou pincement : zoom · Glisser : déplacer.';
 }
 function resizeProjectPreview(){
@@ -286,12 +292,13 @@ function zoomProjectPreview(factor,anchor={x:0,y:0}){
   const ratio=layout.factor/previewView.zoom;
   previewView.x=anchor.x+(previewView.x-anchor.x)*ratio;previewView.y=anchor.y+(previewView.y-anchor.y)*ratio;previewView.zoom=layout.factor;applyProjectView();
 }
+function stepProjectZoom(direction){const layout=previewLayout();if(layout)zoomProjectPreview(artworkZoomStep(layout,direction));}
 function showProjectPreview(project,media,trigger){
   lastModalTrigger=trigger;previewMedia=media;previewPage=0;
   const pageUnit=media.unite==='page'?'Page':'Diapositive';
   document.documentElement.classList.add('project-preview-open');
   dialog.classList.add('has-project-preview');dialog.setAttribute('aria-label',media.alt||project.titre);
-  dialogBody.innerHTML=`<h2>${e(media.alt||project.titre)}</h2><div class="project-preview-stage${media.pages?.length?' has-pages':''}"><button class="project-page-arrow previous" type="button" data-preview-page="-1" aria-label="${pageUnit} précédente" ${media.pages?.length?'':'hidden'}>${icon('chevron')}</button><div class="project-preview-viewport" tabindex="0" aria-label="Aperçu agrandissable et déplaçable"><img class="project-preview-image" draggable="false" alt=""><span class="project-preview-loading">Chargement…</span></div><button class="project-page-arrow next" type="button" data-preview-page="1" aria-label="${pageUnit} suivante" ${media.pages?.length?'':'hidden'}>${icon('chevron')}</button></div><div class="project-preview-controls"><span class="project-page-status" role="status" aria-live="polite" ${media.pages?.length?'':'hidden'}></span><div class="project-preview-zoom"><button type="button" data-preview-minus aria-label="Réduire le zoom">−</button><output class="project-preview-scale"></output><button type="button" data-preview-plus aria-label="Augmenter le zoom">+</button></div><button type="button" class="text-button" data-preview-read>Lire l’image</button><button type="button" class="text-button" data-preview-native>100 %</button></div><p class="project-preview-help"></p>`;
+  dialogBody.innerHTML=`<h2>${e(media.alt||project.titre)}</h2><div class="project-preview-stage${media.pages?.length?' has-pages':''}"><button class="project-page-arrow previous" type="button" data-preview-page="-1" aria-label="${pageUnit} précédente" ${media.pages?.length?'':'hidden'}>${icon('chevron')}</button><div class="project-preview-viewport" tabindex="0" aria-label="Aperçu agrandissable et déplaçable"><img class="project-preview-image" draggable="false" alt=""><span class="project-preview-loading">Chargement…</span></div><button class="project-page-arrow next" type="button" data-preview-page="1" aria-label="${pageUnit} suivante" ${media.pages?.length?'':'hidden'}>${icon('chevron')}</button></div><div class="project-preview-controls"><span class="project-page-status" role="status" aria-live="polite" ${media.pages?.length?'':'hidden'}></span><div class="project-preview-zoom"><button type="button" data-preview-minus aria-label="Réduire le zoom">−</button><output class="project-preview-scale"></output><button type="button" data-preview-plus aria-label="Augmenter le zoom">+</button></div><button type="button" class="text-button" data-preview-read>Agrandir pour lire</button><button type="button" class="text-button" data-preview-native>100 %</button></div><p class="project-preview-help"></p>`;
   const viewport=dialogBody.querySelector('.project-preview-viewport'),image=viewport.querySelector('img');
   image.addEventListener('load',()=>{viewport.classList.remove('is-loading');resizeProjectPreview();});
   image.addEventListener('error',()=>{viewport.querySelector('.project-preview-loading').textContent='Le visuel ne peut pas être chargé.';});
@@ -321,9 +328,9 @@ function renderProjectPage(){
 dialog.addEventListener('click',event=>{
   const page=event.target.closest('[data-preview-page]');
   if(page&&previewMedia?.pages){previewPage=Math.max(0,Math.min(previewMedia.pages.length-1,previewPage+Number(page.dataset.previewPage)));renderProjectPage();return;}
-  if(event.target.closest('[data-preview-plus]'))zoomProjectPreview(previewView.zoom*1.5);
-  if(event.target.closest('[data-preview-minus]'))zoomProjectPreview(previewView.zoom/1.5);
-  if(event.target.closest('[data-preview-native]'))zoomProjectPreview(previewLayout()?.maxZoom||1);
+  if(event.target.closest('[data-preview-plus]'))stepProjectZoom(1);
+  if(event.target.closest('[data-preview-minus]'))stepProjectZoom(-1);
+  if(event.target.closest('[data-preview-native]')){const layout=previewLayout();if(layout)zoomProjectPreview(1/layout.fit);}
   if(event.target.closest('[data-preview-read]')){
     if(previewView.zoom>1.001){fitProjectPreview();return;}
     const layout=previewLayout();if(!layout)return;
@@ -336,8 +343,8 @@ dialog.addEventListener('keydown',event=>{
     if(previewView.zoom>1.001){event.preventDefault();previewView.x+=event.key==='ArrowLeft'?60:event.key==='ArrowRight'?-60:0;previewView.y+=event.key==='ArrowUp'?60:event.key==='ArrowDown'?-60:0;applyProjectView();}
     else if(previewMedia.pages&&['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();previewPage=Math.max(0,Math.min(previewMedia.pages.length-1,previewPage+(event.key==='ArrowRight'?1:-1)));renderProjectPage();}
   }else if(previewMedia.pages&&['Home','End'].includes(event.key)){event.preventDefault();previewPage=event.key==='Home'?0:previewMedia.pages.length-1;renderProjectPage();}
-  else if(event.key==='+'||event.key==='='){event.preventDefault();zoomProjectPreview(previewView.zoom*1.5);}
-  else if(event.key==='-'){event.preventDefault();zoomProjectPreview(previewView.zoom/1.5);}
+  else if(event.key==='+'||event.key==='='){event.preventDefault();stepProjectZoom(1);}
+  else if(event.key==='-'){event.preventDefault();stepProjectZoom(-1);}
   else if(event.key==='0'){event.preventDefault();fitProjectPreview();}
 });
 window.addEventListener('resize',resizeProjectPreview,{passive:true});
@@ -354,7 +361,7 @@ return {initProjectReader};
 __modules["lib/client/artwork-reader.mjs"]=(()=>{
 const {escapeHTML:e}=__modules["lib/render.mjs"];
 
-const {galleryCategories,filterGallery,artworkGeometry,artworkPan}=__modules["lib/gallery.mjs"];
+const {galleryCategories,filterGallery,artworkGeometry,artworkPan,artworkZoomStep}=__modules["lib/gallery.mjs"];
 
 const {createImagePrefetcher}=__modules["lib/client/images.mjs"];
 
@@ -389,7 +396,7 @@ function applyArtworkView(){
   artworkImage.style.transform=`translate3d(calc(-50% + ${artworkView.x}px),calc(-50% + ${artworkView.y}px),0)`;
   const zoomed=geometry.factor>1.001;
   artworkViewport.classList.toggle('is-zoomed',zoomed);
-  const toggle=artworkDialog.querySelector('.artwork-zoom');toggle.setAttribute('aria-pressed',String(zoomed));toggle.textContent=zoomed?'Vue d’ensemble':'Lire l’image';
+  const toggle=artworkDialog.querySelector('.artwork-zoom');toggle.setAttribute('aria-pressed',String(zoomed));toggle.textContent=zoomed?'Vue d’ensemble':'Agrandir pour lire';
   artworkDialog.querySelector('.artwork-zoom-out').disabled=!zoomed;
   artworkDialog.querySelector('.artwork-zoom-in').disabled=geometry.factor>=geometry.maxZoom-.001;
   document.getElementById('artwork-scale').textContent=`${Math.round(geometry.fit*geometry.factor*100)} %`;
@@ -402,6 +409,7 @@ function zoomArtwork(factor,anchor={x:0,y:0}){
   artworkView.x=anchor.x+(artworkView.x-anchor.x)*ratio;artworkView.y=anchor.y+(artworkView.y-anchor.y)*ratio;artworkView.zoom=geometry.factor;
   applyArtworkView();
 }
+function stepArtworkZoom(direction){const geometry=artworkLayout();if(geometry)zoomArtwork(artworkZoomStep(geometry,direction));}
 function finishArtworkLoad(){
   const source=artworkImage.src;
   const reveal=()=>{if(artworkImage.src===source&&artworkImage.naturalWidth){artworkViewport.classList.remove('is-loading');applyArtworkView();}};
@@ -438,8 +446,8 @@ document.addEventListener('click',event=>{
 artworkDialog.querySelector('.artwork-close').addEventListener('click',()=>artworkDialog.close());
 artworkDialog.querySelector('.artwork-previous').addEventListener('click',()=>stepArtwork(-1));
 artworkDialog.querySelector('.artwork-next').addEventListener('click',()=>stepArtwork(1));
-artworkDialog.querySelector('.artwork-zoom-in').addEventListener('click',()=>zoomArtwork(artworkView.zoom*1.5));
-artworkDialog.querySelector('.artwork-zoom-out').addEventListener('click',()=>zoomArtwork(artworkView.zoom/1.5));
+artworkDialog.querySelector('.artwork-zoom-in').addEventListener('click',()=>stepArtworkZoom(1));
+artworkDialog.querySelector('.artwork-zoom-out').addEventListener('click',()=>stepArtworkZoom(-1));
 artworkDialog.querySelector('.artwork-zoom').addEventListener('click',()=>{
   if(artworkView.zoom>1.001){fitArtwork();return;}
   const layout=artworkLayout();if(!layout)return;
@@ -457,8 +465,8 @@ artworkDialog.addEventListener('keydown',event=>{
   if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(event.key)){
     if(artworkView.zoom>1.001){event.preventDefault();const amount=event.shiftKey?120:40;artworkView.x+=event.key==='ArrowLeft'?amount:event.key==='ArrowRight'?-amount:0;artworkView.y+=event.key==='ArrowUp'?amount:event.key==='ArrowDown'?-amount:0;applyArtworkView();}
     else if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();stepArtwork(event.key==='ArrowRight'?1:-1);}
-  }else if(event.key==='+'||event.key==='='){event.preventDefault();zoomArtwork(artworkView.zoom*1.5);}
-  else if(event.key==='-'){event.preventDefault();zoomArtwork(artworkView.zoom/1.5);}
+  }else if(event.key==='+'||event.key==='='){event.preventDefault();stepArtworkZoom(1);}
+  else if(event.key==='-'){event.preventDefault();stepArtworkZoom(-1);}
   else if(event.key==='0'){event.preventDefault();fitArtwork();}
 });
 if('ResizeObserver'in window)new ResizeObserver(()=>{if(artworkDialog.open)applyArtworkView();}).observe(artworkViewport);

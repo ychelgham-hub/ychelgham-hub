@@ -7872,7 +7872,8 @@ html[data-theme=sombre] .artwork-wall .artwork-card:hover,html[data-theme=sombre
 .artwork-help {
   font-size:13px;
   line-height:1.4;
-  color:var(--muted);
+  color:var(--accent);
+  font-weight:600;
   margin:0;
 }
 
@@ -7975,6 +7976,7 @@ html[data-theme=sombre] .artwork-wall .artwork-card:hover,html[data-theme=sombre
     width:100%;
     margin:0;
     justify-content:center;
+    flex-wrap:wrap;
   }
 
   .artwork-dialog-footer .artwork-zoom-controls button {
@@ -8440,7 +8442,30 @@ html.project-preview-open .artwork-track {
   text-align:center;
   font-size:12px;
   line-height:1.5;
-  color:var(--muted);
+  color:var(--accent);
+  font-weight:600;
+}
+
+@media(min-width:961px) {
+  .project-preview-controls button,.artwork-zoom-controls>button {
+    min-height:44px;
+    font-size:16px;
+  }
+
+  .project-preview-zoom button,.artwork-zoom-controls>.artwork-zoom-in,.artwork-zoom-controls>.artwork-zoom-out {
+    width:44px;
+    min-width:44px;
+    padding:0;
+  }
+
+  .project-preview-zoom button {
+    font-size:25px;
+  }
+
+  .artwork-zoom-controls .icon {
+    width:21px;
+    height:21px;
+  }
 }
 
 @media(max-width:960px) {
