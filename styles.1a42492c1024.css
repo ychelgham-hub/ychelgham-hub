@@ -7881,7 +7881,7 @@ html[data-theme=sombre] .artwork-wall .artwork-card:hover,html[data-theme=sombre
   padding:0;
   overflow:hidden;
   overscroll-behavior:contain;
-  touch-action:pan-y;
+  touch-action:none;
   isolation:isolate;
 }
 
@@ -8383,6 +8383,30 @@ html.project-preview-open .artwork-track {
 .project-preview-controls button:disabled {
   opacity:.35;
   cursor:default;
+}
+
+@media(max-width:960px),(pointer:coarse) {
+  .project-page-arrow,.project-preview-controls button,.artwork-dialog-footer button,.dialog-close,.artwork-close {
+    position:relative;
+  }
+
+  .project-page-arrow {
+    z-index:2;
+  }
+
+  .project-page-arrow::before,.project-preview-controls button::before,.artwork-dialog-footer button::before,.dialog-close::before,.artwork-close::before {
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:max(100%,44px);
+    height:max(100%,44px);
+    transform:translate(-50%,-50%);
+  }
+
+  .artwork-dialog select {
+    min-height:44px;
+  }
 }
 
 .project-preview-zoom {
