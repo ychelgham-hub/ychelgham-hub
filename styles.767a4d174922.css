@@ -8053,6 +8053,17 @@ html.experience-aligning {
   margin-top:0;
 }
 
+@media(min-width:961px) {
+  .gallery-detail .project-content:not(:has(.project-context)) .project-contribution {
+    grid-column:2;
+    grid-row:2;
+  }
+
+  .gallery-detail .project-content:not(:has(.project-context)) .project-contribution ul {
+    grid-template-columns:1fr;
+  }
+}
+
 .project-related {
   justify-self:start;
 }
