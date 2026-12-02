@@ -869,6 +869,13 @@ html[data-theme=sombre] .theme-moon {
   padding-left:2px;
 }
 
+#poste-justice .responsibilities {
+  text-align:justify;
+  text-align-last:start;
+  hyphens:none;
+  -webkit-hyphens:none;
+}
+
 .responsibilities li::marker {
   color:var(--accent);
 }
