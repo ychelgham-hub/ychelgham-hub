@@ -789,11 +789,24 @@ html[data-theme=sombre] .theme-moon {
 }
 
 .expand-control>.icon {
-  width:21px;
-  height:21px;
+  width:30px;
+  height:30px;
   stroke-width:2.2;
   color:inherit;
   transition:transform .3s var(--ease);
+}
+
+.experience:not([open]) .expand-control>.icon {
+  animation:job-expand-rubber 2.5s ease-in-out infinite;
+}
+
+@keyframes job-expand-rubber {
+  0%,32%,100% {transform:scale(1);}
+  8% {transform:scale(1.4,.75);}
+  13% {transform:scale(.8,1.2);}
+  19% {transform:scale(1.18,.88);}
+  24% {transform:scale(.94,1.06);}
+  28% {transform:scale(1.03,.98);}
 }
 
 .experience[open] .expand-control>.icon {
@@ -2379,8 +2392,8 @@ html[data-theme=sombre] .skills-section {
   }
 
   .expand-control>.icon {
-    width:17px;
-    height:17px;
+    width:26px;
+    height:26px;
   }
 
   .experience-detail,.has-project .experience-detail {
