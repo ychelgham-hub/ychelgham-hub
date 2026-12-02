@@ -45,6 +45,7 @@ const icon = (name,extra='') => `<svg class="icon ${extra}" aria-hidden="true" f
 const paths={
   eiffel:'<path d="m12 2-2 9-5 11M12 2l2 9 5 11M8 15h8M6 20h12M9 11h6M10 7h4M9 22c0-6 6-6 6 0"/>',
   cathedral:'<path d="M3 21V9h6v12M5 9V6l1-4 1 4v3M9 21V11h12v10M12 11V8h7v3M3 13h6M3 17h6M12 21v-4h3v4m3 0v-4h2v4M2 22h20"/><circle cx="15" cy="13" r="1.5"/>',
+  'reims-cathedral':'<path d="M3 22V3h5v6h8V3h5v19M2 22h20M3 7h5m8 0h5M3 12h5m8 0h5M8 22V10l4-3 4 3v12M10 22v-4a2 2 0 0 1 4 0v4M5 22v-5m14 5v-5M5 4v1m14-1v1"/><circle cx="12" cy="12" r="1.6"/>',
 
   shield:'<path d="M12 2 3 6v6c0 5 9 10 9 10s9-5 9-10V6l-9-4Z"/><path d="m8 12 3 3 5-6"/>',
   chart:'<path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/>',

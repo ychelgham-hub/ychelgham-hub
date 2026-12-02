@@ -728,7 +728,8 @@ html[data-theme=sombre] .theme-moon {
 
 .employer {
   display:block;
-  color:var(--muted);
+  color:var(--heading);
+  font-weight:650;
   line-height:1.7;
   margin-top:8px;
 }
@@ -3358,9 +3359,31 @@ html[data-theme=sombre] .liquid-deep {
   display:block;
   font-size:14px;
   line-height:1.55;
-  color:var(--muted);
+  color:var(--heading);
   margin-top:5px;
   max-width:700px;
+}
+
+.employer-service>strong {
+  display:block;
+  font-weight:600;
+}
+
+.job-location {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  margin-top:9px;
+  color:var(--accent);
+  font-size:14px;
+  font-weight:500;
+  line-height:1.5;
+}
+
+.job-location>.icon {
+  width:19px;
+  height:19px;
+  flex:none;
 }
 
 .has-project .experience-toggle {
