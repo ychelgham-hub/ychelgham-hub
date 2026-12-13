@@ -705,7 +705,7 @@ function initProgress({experiences,reduced,beforeResize}){
 return {initProgress};
 })();
 __modules["lib/client/selections.mjs"]=(()=>{
-const {escapeHTML:e,icon}=__modules["lib/render.mjs"];
+const {escapeHTML:e,icon,inlineEmphasis}=__modules["lib/render.mjs"];
 
 function initSelections({skills,facets,experiences,reduced,reveal}){
 let resetSkillRotation=()=>{},resetFacetRotation=()=>{};
@@ -714,7 +714,7 @@ function selectSkill(id,{focus=false}={}){
   if(document.querySelector('[data-skill][aria-selected=true]')?.dataset.skill===id){if(focus)document.getElementById('competence-'+id).focus();return;}
   document.querySelectorAll('[data-skill]').forEach(b=>{const selected=b.dataset.skill===id;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;if(selected&&focus)b.focus();});
   const region=document.getElementById('skill-panel');region.setAttribute('aria-labelledby','competence-'+id);
-  region.innerHTML=`<div class="skill-panel-copy"><p class="eyebrow">${e(skill.titre)}</p><h3>${e(skill.intitule||skill.titre)}</h3><p class="skill-description">${e(skill.texte)}</p><ul>${(skill.applications||[]).map(x=>`<li>${e(x)}</li>`).join('')}</ul><div class="skill-connections">${(skill.experiences||[]).map(id=>{const x=experiences.find(p=>p.id===id);return x?`<a href="#poste-${e(id)}" data-go-experience="${e(id)}">${e(x.titre)} ${icon('arrow')}</a>`:'';}).join('')}</div></div>`;reveal(region.querySelector('.skill-panel-copy'));
+  region.innerHTML=`<div class="skill-panel-copy"><p class="eyebrow">${e(skill.titre)}</p><h3>${e(skill.intitule||skill.titre)}</h3><p class="skill-description">${inlineEmphasis(skill.texte)}</p><ul>${(skill.applications||[]).map(x=>`<li>${inlineEmphasis(x)}</li>`).join('')}</ul><div class="skill-connections">${(skill.experiences||[]).map(id=>{const x=experiences.find(p=>p.id===id);return x?`<a href="#poste-${e(id)}" data-go-experience="${e(id)}">${e(x.titre)} ${icon('arrow')}</a>`:'';}).join('')}</div></div>`;reveal(region.querySelector('.skill-panel-copy'));
   resetSkillRotation();
 }
 document.querySelectorAll('[data-skill]').forEach((button,i)=>{
@@ -726,7 +726,7 @@ const facetDisplay=document.getElementById('creative-display');
 function selectFacet(button){
   if(button.getAttribute('aria-pressed')==='true')return;
   const f=facets[Number(button.dataset.facet)];document.querySelectorAll('[data-facet]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  facetDisplay.querySelector('.creative-glyph').textContent=f.mot;document.getElementById('facet-title').textContent=f.titre;document.getElementById('facet-description').textContent=f.texte;document.getElementById('facet-details').textContent=f.details.join(' / ');
+  facetDisplay.querySelector('.creative-glyph').textContent=f.mot;document.getElementById('facet-title').textContent=f.titre;document.getElementById('facet-description').innerHTML=inlineEmphasis(f.texte);document.getElementById('facet-details').textContent=f.details.join(' / ');
   const link=document.getElementById('facet-experience');link.href='#poste-'+f.experience;link.dataset.goExperience=f.experience;reveal(facetDisplay);
   resetFacetRotation();
 }
